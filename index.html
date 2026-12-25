@@ -210,6 +210,99 @@
       opacity: 1;
     }
 
+    /* Mini note hướng dẫn trải nghiệm ở góc trên bên phải */
+    .mini-note {
+      position: fixed;
+      top: clamp(14px, 3vh, 24px);
+      right: clamp(12px, 2.4vw, 20px);
+      width: min(230px, calc(100vw - 82px));
+      border-radius: 16px;
+      background: rgba(18, 10, 31, 0.42);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), 0 0 18px var(--accent-glow);
+      color: var(--text-soft);
+      font-size: 11.5px;
+      line-height: 1.48;
+      z-index: 30;
+      overflow: hidden;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    body.clean-view .mini-note {
+      opacity: 0;
+      transform: translateX(14px) scale(0.92);
+      pointer-events: none;
+    }
+
+    .mini-note-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      user-select: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .mini-note.collapsed .mini-note-header {
+      border-bottom-color: transparent;
+    }
+
+    .mini-note-body {
+      padding: 8px 12px 10px;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mini-note.collapsed .mini-note-body {
+      display: none;
+    }
+
+    .mini-note-body li {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .mini-note-icon {
+      flex-shrink: 0;
+      width: 16px;
+      text-align: center;
+    }
+
+    .mini-note-toggle {
+      font-size: 11px;
+      opacity: 0.78;
+      transition: transform 0.2s ease;
+    }
+
+    .mini-note.collapsed .mini-note-toggle {
+      transform: rotate(-90deg);
+    }
+
+    @media (max-width: 560px) {
+      .mini-note {
+        width: min(195px, calc(100vw - 74px));
+        font-size: 10.5px;
+      }
+
+      .mini-note-header {
+        padding: 7px 10px;
+        font-size: 11px;
+      }
+
+      .mini-note-body {
+        padding: 6px 10px 8px;
+      }
+    }
+
     @media (max-width: 560px) {
       .left-icon-dock {
         gap: 8px;
@@ -1049,6 +1142,22 @@
 
   <!-- Toast hiển thị lời nhắn ngắn -->
   <div id="love-toast" class="love-toast" role="status" aria-live="polite"></div>
+
+  <!-- Mini Note hướng dẫn trải nghiệm góc phải màn hình -->
+  <aside id="mini-note" class="mini-note" aria-label="Gợi ý trải nghiệm">
+    <div id="mini-note-header" class="mini-note-header" role="button" tabindex="0" aria-expanded="true"
+      title="Thu gọn / Mở rộng gợi ý">
+      <span>Gợi ý khám phá ✨</span>
+      <span class="mini-note-toggle">▾</span>
+    </div>
+    <ul class="mini-note-body">
+      <li><span class="mini-note-icon">⭐</span><span>Chạm đỉnh sao &amp; </span></li>
+      <li><span class="mini-note-icon">🎁</span><span>Mở đủ 3 hộp quà</span></li>
+      <li><span class="mini-note-icon">🌠</span><span>Bắt sao vàng rơi</span></li>
+      <li><span class="mini-note-icon">🎤</span><span>Icon mic</span></li>
+      <li><span class="mini-note-icon">💖</span><span>Nhấp đúp nền trời</span></li>
+    </ul>
+  </aside>
 
   <!-- Cột icon góc trái màn hình theo hàng dọc -->
   <nav class="left-icon-dock" aria-label="Điều khiển chính">
@@ -3299,6 +3408,35 @@
           eyeToggleIcon.textContent = isClean ? "🙈" : "👁️";
           eyeToggleBtn.title = isClean ? "Hiện lại các nút" : "Ẩn / Hiện các nút (xem toàn cảnh)";
         });
+      }
+
+      // Mini note thu gọn / mở rộng góc phải
+      const miniNote = document.getElementById("mini-note");
+      const miniNoteHeader = document.getElementById("mini-note-header");
+      if (miniNote && miniNoteHeader) {
+        function toggleMiniNote(e) {
+          e.stopPropagation();
+          const isCollapsed = miniNote.classList.toggle("collapsed");
+          miniNoteHeader.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
+        }
+        miniNoteHeader.addEventListener("click", toggleMiniNote);
+        miniNoteHeader.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleMiniNote(e);
+          }
+        });
+        ["pointerdown", "pointermove", "pointerup", "touchstart", "touchmove", "wheel"].forEach(
+          function (evtName) {
+            miniNote.addEventListener(
+              evtName,
+              function (e) {
+                e.stopPropagation();
+              },
+              { passive: true }
+            );
+          }
+        );
       }
 
       // Chặn sự kiện chuột/chạm trên cột icon bên trái để không xung đột với 3D
